@@ -75,7 +75,7 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v6
       with:
-        name: ${{ env.MODULE_NAME }}-${{ github.run_number }}
+        name: kpn-${{ github.run_number }}
         path: 'module'
 
     - name: Check if valid to release
@@ -84,11 +84,12 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "need_release=false" >> $GITHUB_OUTPUT
           else
-            git fetch --tags
             VERSION="$(jq -r .version update.json)"
             if [ -z "$VERSION" ]; then
+              echo "❌ update.json 的 version 为空，无法发版" >&2
               echo "need_release=false" >> $GITHUB_OUTPUT
-            elif git tag | grep -qx "^${VERSION}"; then
+            elif gh release view "$VERSION" >/dev/null 2>&1; then
+              echo "⚠️ Release $VERSION 已存在，跳过" >&2
               echo "need_release=false" >> $GITHUB_OUTPUT
             else
               echo "version=${VERSION}" >> $GITHUB_OUTPUT
@@ -109,7 +110,7 @@ jobs:
     - name: Download artifact
       uses: actions/download-artifact@v7
       with:
-        name: ${{ env.MODULE_NAME }}-${{ github.run_number }}
+        name: kpn-${{ github.run_number }}
         path: ${{ env.MODULE_NAME }}
 
     - name: Zip for release
