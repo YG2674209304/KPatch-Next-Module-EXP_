@@ -126,11 +126,16 @@ jobs:
         } >> $GITHUB_ENV
 
     - name: Create Release
-      uses: softprops/action-gh-release@v2
-      with:
-        tag_name: ${{ needs.build.outputs.version }}
-        name: ${{ needs.build.outputs.version }}
-        body: ${{ env.CHANGELOG }}
-        files: kpn.zip
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        VER="${{ needs.build.outputs.version }}"
+        if gh release view "$VER" >/dev/null 2>&1; then
+          echo "Release $VER 已存在，直接补传 kpn.zip"
+          gh release edit "$VER" --upload kpn.zip --repo "$GITHUB_REPOSITORY"
+        else
+          gh release create "$VER" kpn.zip \
+            --title "$VER" \
+            --notes "${{ env.CHANGELOG }}" \
+            --repo "$GITHUB_REPOSITORY"
+        fi
