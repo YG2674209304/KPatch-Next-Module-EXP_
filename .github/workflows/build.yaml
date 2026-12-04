@@ -113,7 +113,7 @@ jobs:
         path: ${{ env.MODULE_NAME }}
 
     - name: Zip for release
-      run: cd ${{ env.MODULE_NAME }} && zip -r ../${{ env.MODULE_NAME }}.zip .
+      run: cd ${{ env.MODULE_NAME }} && zip -r ../kpn.zip .
 
     - name: Generate changelog
       run: |
@@ -130,6 +130,6 @@ jobs:
         tag_name: ${{ needs.build.outputs.version }}
         name: ${{ needs.build.outputs.version }}
         body: ${{ env.CHANGELOG }}
-        files: ${{ env.MODULE_NAME }}.zip
+        files: kpn.zip
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
