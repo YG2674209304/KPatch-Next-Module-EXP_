@@ -8,6 +8,9 @@ on:
       - '**.md'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   MODULE_NAME: 'KPatch-Next-Module'
   GH_TOKEN: ${{ github.token }}
@@ -75,7 +78,7 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v6
       with:
-        name: kpn-${{ github.run_number }}
+        name: kpn
         path: 'module'
 
     - name: Check if valid to release
@@ -110,7 +113,7 @@ jobs:
     - name: Download artifact
       uses: actions/download-artifact@v7
       with:
-        name: kpn-${{ github.run_number }}
+        name: kpn
         path: ${{ env.MODULE_NAME }}
 
     - name: Zip for release
