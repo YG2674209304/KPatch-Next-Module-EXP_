@@ -87,15 +87,12 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "need_release=false" >> $GITHUB_OUTPUT
           else
-            VERSION="$(jq -r .version update.json)"
-            if [ -z "$VERSION" ]; then
-              echo "❌ update.json 的 version 为空，无法发版" >&2
-              echo "need_release=false" >> $GITHUB_OUTPUT
-            elif gh release view "$VERSION" >/dev/null 2>&1; then
-              echo "⚠️ Release $VERSION 已存在，跳过" >&2
+            # 每次运行生成递增版本号 build-N，重复运行同一 run 不重复发版
+            VER="build-${{ github.run_number }}"
+            if gh release view "$VER" >/dev/null 2>&1; then
               echo "need_release=false" >> $GITHUB_OUTPUT
             else
-              echo "version=${VERSION}" >> $GITHUB_OUTPUT
+              echo "version=${VER}" >> $GITHUB_OUTPUT
               echo "need_release=true" >> $GITHUB_OUTPUT
             fi
           fi
